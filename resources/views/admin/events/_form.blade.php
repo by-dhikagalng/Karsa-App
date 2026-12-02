@@ -61,5 +61,6 @@
 <div class="form-group">
     <label for="poster">Poster (JPG/PNG/WEBP, maks. 2 MB)</label>
     <input type="file" id="poster" name="poster" accept="image/jpeg,image/png,image/webp">
+    <button type="button" id="btn-preview-poster" class="btn">Pratinjau Poster</button>
     @error('poster') <span class="form-error">{{ $message }}</span> @enderror
 </div>
