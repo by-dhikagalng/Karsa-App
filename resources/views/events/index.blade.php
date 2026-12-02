@@ -143,7 +143,6 @@
                     @endphp
 
                     <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-
                         <a href="{{ route('events.show', $event->id) }}"
                            class="flex flex-1 flex-col">
 
@@ -237,7 +236,7 @@
 
                                         </svg>
 
-                                        {{ \Illuminate\Support\Carbon::parse($event->event_date)->translatedFormat('j F Y') }}
+                                        {{ \Illuminate\Support\Carbon::parse($event->event_date)->locale('id')->translatedFormat('j F Y') }}
 
                                     </p>
 
