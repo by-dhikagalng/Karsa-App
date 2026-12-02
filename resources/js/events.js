@@ -24,6 +24,8 @@ class EventItem {
         this.sisaHari = hitungSisaHari(deadlineTeks);
     }
 
+    // Notes: teks sisa hari dari JS hanya informasi tambahan.
+    // Status resmi event tetap mengikuti hasil dari server (PHP).
     kodeStatus() {
         if (this.sisaHari < 0) {
             return "closed";
@@ -32,25 +34,6 @@ class EventItem {
         }
 
         return "open";
-    }
-
-    labelStatus() {
-        var label;
-
-        switch (this.kodeStatus()) {
-            case "closed":
-                label = "Ditutup";
-                break;
-
-            case "closing":
-                label = "Segera Ditutup";
-                break;
-
-            default:
-                label = "Dibuka";
-        }
-
-        return label;
     }
 
     teksSisa() {
@@ -103,7 +86,7 @@ function hitungSisaSemuaKartu() {
             continue;
         }
 
-        var elJudul = kartu[i].querySelector("h2");
+        var elJudul = kartu[i].querySelector("h2, h3");
         var judul = elJudul ? elJudul.textContent.trim() : "Event";
 
         var item = buatEventItem(judul, deadline);
@@ -122,12 +105,12 @@ function setPesanError(form, namaField, pesan) {
     }
 
     var span = kolom.parentNode.querySelector(
-        ".error-js[data-for='" + namaField + "']"
+        ".form-error[data-for='" + namaField + "']"
     );
 
     if (!span) {
         span = document.createElement("span");
-        span.className = "error-js";
+        span.className = "form-error";
         span.setAttribute("data-for", namaField);
         kolom.parentNode.appendChild(span);
     }
@@ -204,11 +187,11 @@ function validasiFormEvent(form) {
     if (poster && poster.files.length > 0) {
         var berkas = poster.files[0];
 
-        if (berkas.type.indexOf("image/") !== 0) {
+        if (["image/jpeg", "image/png", "image/webp"].indexOf(berkas.type) === -1) {
             setPesanError(
                 form,
                 "poster",
-                "Poster harus berupa gambar"
+                "Poster harus berformat JPG, PNG, atau WEBP"
             );
 
             valid = false;
@@ -228,30 +211,7 @@ function validasiFormEvent(form) {
     return valid;
 }
 
-var jendelaPratinjau = null;
 var urlPratinjauSementara = null;
-
-function bukaPratinjau(urlPoster) {
-    if (jendelaPratinjau && !jendelaPratinjau.closed) {
-        jendelaPratinjau.close();
-    }
-
-    jendelaPratinjau = window.open(
-        urlPoster,
-        "pratinjauPoster",
-        "width=600,height=800,scrollbars=yes"
-    );
-
-    return false;
-}
-
-function tutupPratinjau() {
-    if (jendelaPratinjau && !jendelaPratinjau.closed) {
-        jendelaPratinjau.close();
-    }
-
-    jendelaPratinjau = null;
-}
 
 function previewPosterTerpilih(inputPoster) {
     if (!inputPoster.files || inputPoster.files.length === 0) {
@@ -261,8 +221,8 @@ function previewPosterTerpilih(inputPoster) {
 
     var berkas = inputPoster.files[0];
 
-    if (berkas.type.indexOf("image/") !== 0) {
-        alert("File harus berupa gambar!");
+    if (["image/jpeg", "image/png", "image/webp"].indexOf(berkas.type) === -1) {
+        alert("Poster harus berformat JPG, PNG, atau WEBP");
         return;
     }
 
@@ -277,7 +237,20 @@ function previewPosterTerpilih(inputPoster) {
 
     urlPratinjauSementara = URL.createObjectURL(berkas);
 
-    bukaPratinjau(urlPratinjauSementara);
+    var gambarPreview = document.getElementById("preview-poster");
+
+    if (!gambarPreview) {
+        gambarPreview = document.createElement("img");
+        gambarPreview.id = "preview-poster";
+        gambarPreview.alt = "Pratinjau poster";
+        gambarPreview.className = "mt-3 max-w-xs rounded border";
+
+        var tombolPreview = document.getElementById("btn-preview-poster");
+        (tombolPreview || inputPoster).insertAdjacentElement("afterend", gambarPreview);    
+    }
+
+    gambarPreview.src = urlPratinjauSementara;
+    gambarPreview.classList.remove("hidden");
 }
 
 function pasangKonfirmasiHapus() {
@@ -295,9 +268,40 @@ function pasangKonfirmasiHapus() {
     }
 }
 
+function pasangTogglePassword() {
+    var tombol = document.getElementById("toggle-password");
+    var input = document.getElementById("password");
+
+    if (!tombol || !input) {
+        return;
+    }
+
+    var ikon = tombol.querySelector("svg");
+    var ikonMata = ikon ? ikon.innerHTML : "";
+    var ikonMataCoret = ikonMata +
+        '<path stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16"/>';
+
+    tombol.addEventListener("click", function () {
+        var tampil = input.type === "password";
+
+        input.type = tampil ? "text" : "password";
+
+        tombol.setAttribute(
+            "aria-label",
+            tampil ? "Sembunyikan password" : "Tampilkan password"
+        );
+        tombol.setAttribute("aria-pressed", tampil ? "true" : "false");
+
+        if (ikon) {
+            ikon.innerHTML = tampil ? ikonMataCoret : ikonMata;
+        }
+    });
+}
+
 function inisialisasi() {
     pasangKonfirmasiHapus();
     hitungSisaSemuaKartu();
+    pasangTogglePassword();
 
     var formEvent = document.getElementById("form-event");
 
@@ -310,7 +314,6 @@ function inisialisasi() {
     }
 
     var inputPoster = document.getElementById("poster");
-
     var tombolPreview = document.getElementById("btn-preview-poster");
 
     if (inputPoster && tombolPreview) {
@@ -322,6 +325,12 @@ function inisialisasi() {
     if (inputPoster && inputPoster.form) {
         inputPoster.addEventListener("change", function () {
             setPesanError(inputPoster.form, "poster", "");
+
+            var gambar = document.getElementById("preview-poster");
+
+            if (gambar) {
+                gambar.classList.add("hidden");
+            }
         });
     }
 }
