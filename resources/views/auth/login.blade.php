@@ -47,7 +47,7 @@
                 @csrf
 
                 <a href="{{ route('events.index') }}" class="mb-6 block text-center text-xl font-bold text-karsa-700 lg:hidden">Karsa</a>
-                <h1 class="mb-4text-left text-3xl font-semibold text-neutral-900">Selamat datang, Admin!</h1>
+                <h1 class="mb-4 text-left text-3xl font-semibold text-neutral-900">Selamat datang, Admin!</h1>
                 <h2 class="mb-8 text-left text-sm text-neutral-500">Siap bagikan kegiatan seru?</h2>
 
                 {{-- Email --}}
