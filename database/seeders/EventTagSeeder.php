@@ -83,7 +83,7 @@ class EventTagSeeder extends Seeder
                 ->pluck('id')
                 ->toArray();
 
-            $event->tags()->sync($tagIds);
+            $event->tags()->syncWithoutDetaching($tagIds);
         }
     }
 }
