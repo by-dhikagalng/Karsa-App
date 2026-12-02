@@ -251,6 +251,7 @@ function previewPosterTerpilih(inputPoster) {
 
     gambarPreview.src = urlPratinjauSementara;
     gambarPreview.classList.remove("hidden");
+    
 }
 
 function pasangKonfirmasiHapus() {
@@ -330,6 +331,11 @@ function inisialisasi() {
 
             if (gambar) {
                 gambar.classList.add("hidden");
+            }
+
+            if (urlPratinjauSementara) {
+                URL.revokeObjectURL(urlPratinjauSementara);
+                urlPratinjauSementara = null;
             }
         });
     }
