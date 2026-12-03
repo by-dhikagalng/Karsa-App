@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\Organization;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,6 +35,7 @@ class AdminEventController extends Controller
             'event' => new Event(),
             'categories' => Event::CATEGORIES,
             'organizations' => $this->daftarOrganisasi(),
+            'tags' => Tag::orderBy('name')->get(),
         ]);
     }
 
@@ -49,16 +51,18 @@ class AdminEventController extends Controller
         );
 
         $validated['organization_id'] = $this->organisasiId($request);
-        unset($validated['poster']);
+        $tagIds = $validated['tags'] ?? [];
+        unset($validated['poster'], $validated['tags']);
 
         $posterPath = null;
 
         try {
-            DB::transaction(function () use ($request, &$validated, &$posterPath) {
+            DB::transaction(function () use ($request, &$validated, &$posterPath, $tagIds) {
                 $posterPath = $this->pindahkanPoster($request);
                 $validated['poster_path'] = $posterPath;
 
-                Event::create($validated);
+                $event = Event::create($validated);
+                $event->tags()->sync($tagIds);
             });
         } catch (\Throwable $e) {
             $this->hapusPoster($posterPath);
@@ -75,10 +79,13 @@ class AdminEventController extends Controller
     {
         $this->pastikanPemilik($event);
 
+        $event->load('tags');
+
         return view('admin.events.edit', [
             'event' => $event,
             'categories' => Event::CATEGORIES,
             'organizations' => $this->daftarOrganisasi(),
+            'tags' => Tag::orderBy('name')->get(),
         ]);
     }
 
@@ -95,13 +102,14 @@ class AdminEventController extends Controller
         );
 
         $validated['organization_id'] = $this->organisasiId($request);
-        unset($validated['poster']);
+        $tagIds = $validated['tags'] ?? [];
+        unset($validated['poster'], $validated['tags']);
 
         $posterLama = $event->poster_path;
         $posterBaru = null;
 
         try {
-            DB::transaction(function () use ($request, $event, &$validated, &$posterBaru) {
+            DB::transaction(function () use ($request, $event, &$validated, &$posterBaru, $tagIds) {
                 $posterBaru = $this->pindahkanPoster($request);
 
                 if ($posterBaru) {
@@ -109,6 +117,7 @@ class AdminEventController extends Controller
                 }
 
                 $event->update($validated);
+                $event->tags()->sync($tagIds);
             });
         } catch (\Throwable $e) {
             $this->hapusPoster($posterBaru);
@@ -177,6 +186,8 @@ class AdminEventController extends Controller
                     ->ignore($event?->id),
             ],
             'category' => ['required', Rule::in(array_keys(Event::CATEGORIES))],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
             'description' => ['required', 'string'],
             'location' => ['required', 'string', 'max:255'],
             'event_date' => ['required', 'date'],
@@ -221,6 +232,8 @@ class AdminEventController extends Controller
             'organization_id' => 'Organisasi',
             'title' => 'Judul',
             'category' => 'Kategori',
+            'tags' => 'Tag',
+            'tags.*' => 'Tag',
             'description' => 'Deskripsi',
             'location' => 'Lokasi',
             'event_date' => 'Tanggal acara',

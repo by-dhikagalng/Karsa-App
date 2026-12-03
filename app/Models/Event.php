@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Tag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Event extends Model
 {
@@ -58,5 +60,10 @@ class Event extends Model
     public function setTitleAttribute($value): void // Fitur revisi Bekti, untuk menghapus input spasi lebih
     {
         $this->attributes['title'] = preg_replace('/\s+/', ' ', trim($value));
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
     }
 }

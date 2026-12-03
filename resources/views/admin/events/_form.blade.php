@@ -64,3 +64,18 @@
     <button type="button" id="btn-preview-poster" class="btn">Pratinjau Poster</button>
     @error('poster') <span class="form-error">{{ $message }}</span> @enderror
 </div>
+
+<div class="form-group">
+    <label for="tags">Tag</label>
+    <select id="tags" name="tags[]" multiple>
+        <option value="">--Pilih Tag Event--</option>
+        @foreach ($tags as $tag)
+            <option value="{{ $tag->id }}" @selected(in_array($tag->id, old('tags', $event->tags->pluck('id')->toArray())))>{{ $tag->name }}</option>
+        @endforeach
+    </select>
+
+    <small>Tahan Ctrl (Windows) untuk memilih lebih dari satu tag</small>
+
+    @error('tags') <span class="form-error">{{ $message }}</span> @enderror
+    @error('tags.*') <span class="form-error">{{ $message }}</span> @enderror
+</div>
