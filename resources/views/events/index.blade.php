@@ -199,12 +199,11 @@
 
                                 </div>
 
-                                <h2 class="mt-1 text-base font-semibold leading-snug text-slate-800">
+                                <h2 class="mt-2 text-base font-semibold leading-snug text-slate-800">
                                     {{ $event->title }}
                                 </h2>
 
-                                <div class="mt-auto space-y-2 pt-4 text-sm text-slate-500">
-                                     
+                                <div class="space-y-2 text-sm text-slate-500">
                                     <p>
                                         <span data-sisa-hari></span>
                                     </p>
@@ -229,7 +228,6 @@
                                     </p>
 
                                     <p class="flex items-center gap-2">
-
                                         <svg xmlns="http://www.w3.org/2000/svg"
                                              class="size-4 shrink-0"
                                              fill="none"
@@ -249,15 +247,27 @@
                                     </p>
 
                                 </div>
+                                {{-- Tag event --}}
+                                @if ($event->tags->isNotEmpty())
+                                    <div class="mt-3 flex flex-wrap gap-1.5">
+                                        @foreach ($event->tags->take(3) as $tag)
+                                            <span class="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                                                #{{ $tag->name }}
+                                            </span>
+                                        @endforeach
+
+                                        @if ($event->tags->count() > 3)
+                                            <span class="px-1 py-0.5 text-xs text-slate-500">
+                                                +{{ $event->tags->count() - 3 }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
 
                             </div>
-
                         </a>
-
                     </article>
-
                 @endforeach
-
             </div>
 
             {{-- PAGINATION --}}
