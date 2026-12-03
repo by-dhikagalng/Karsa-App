@@ -70,19 +70,23 @@ class EventController extends Controller
 
     public function poster(Event $event)
     {
-        // Pastikan kolom poster_path terisi dan file fisiknya ada di public/
-        if (empty($event->poster_path)) {
+        $posterPath = ltrim(trim((string) $event->poster_path), '/');
+
+        if ($posterPath === '') {
             abort(404, 'Poster tidak tersedia untuk event ini.');
         }
 
-        $filePath = public_path($event->poster_path);
+        $baseDir = realpath(public_path('posters'));
+        $filePath = realpath(public_path($posterPath));
 
-        if (!file_exists($filePath) || !is_file($filePath)) {
+        if (! $baseDir || ! $filePath || ! str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($filePath)) {
             abort(404, 'Berkas poster tidak ditemukan di server.');
         }
 
         $extension = pathinfo($filePath, PATHINFO_EXTENSION);
-        $downloadName = Str::slug($event->title) . '-poster.' . $extension;
+        $downloadName = $extension
+            ? Str::slug($event->title) . '-poster.' . $extension
+            : Str::slug($event->title) . '-poster';
 
         return response()->download($filePath, $downloadName);
     }
