@@ -142,10 +142,7 @@
                         [$statusLabel, $statusClass] = $badges[$status];
                     @endphp
 
-                    <article
-                        data-deadline="{{ $event->registration_deadline->format('Y-m-d') }}"
-                        class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                    >
+                    <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
                         <a href="{{ route('events.show', $event->id) }}"
                            class="flex flex-1 flex-col">
@@ -204,10 +201,6 @@
                                 </h2>
 
                                 <div class="mt-auto space-y-2 pt-4 text-sm text-slate-500">
-                                     
-                                    <p>
-                                        <span data-sisa-hari></span>
-                                    </p>
 
                                     <p class="flex items-center gap-2">
 
@@ -262,7 +255,7 @@
 
             {{-- PAGINATION --}}
             <div class="mt-10">
-               {{ $events->withQueryString()->links('partials.pagination') }}
+                {{ $events->withQueryString()->links() }}
             </div>
 
         @endif
