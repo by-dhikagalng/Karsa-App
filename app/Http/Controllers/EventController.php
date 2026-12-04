@@ -2,25 +2,40 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Event;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 
 class EventController extends Controller
 {
-    // Menampilkan katalog event dengan filter kategori, eager loading, dan pagination
     public function index(Request $request)
     {
-        $category = $request->query('category');
+        $validCategories = array_keys(Event::CATEGORIES);
+        $selectedCategory = null;
 
-        // Kategori yang tidak dikenal diabaikan dan dianggap "Semua"
-        if (! array_key_exists((string) $category, Event::CATEGORIES)) {
-            $category = null;
+        if ($request->has('category')) {
+            $categoryInput = $request->query('category');
+
+            if ($categoryInput === '' || $categoryInput === null) { // User memilih "Semua Kategori": hapus cookie       
+                Cookie::queue(Cookie::forget('last_category'));
+            } elseif (in_array($categoryInput, $validCategories, true)) {
+                
+                $selectedCategory = $categoryInput;
+                Cookie::queue('last_category', $selectedCategory, 60 * 24 * 7);// Simpan kategori valid ke cookie selama 7 hari
+            }
+        } else {
+            // Jika tidak ada query ?category=, baca dari cookie
+            $cookieCategory = $request->cookie('last_category');
+            if ($cookieCategory && in_array($cookieCategory, $validCategories, true)) {
+                $selectedCategory = $cookieCategory;
+            }
         }
 
-        // Bagian Arya: jika ?category tidak ada, ambil dari cookie kategori terakhir, lalu simpan pilihan ke cookie
-
         $events = Event::with('organization')
-            ->when($category, fn ($query) => $query->where('category', $category))
+            ->when($selectedCategory, function ($query, $category) {
+                return $query->where('category', $category);
+            })
             ->orderBy('event_date')
             ->paginate(6)
             ->withQueryString();
@@ -28,7 +43,7 @@ class EventController extends Controller
         return view('events.index', [
             'events' => $events,
             'categories' => Event::CATEGORIES,
-            'selectedCategory' => $category,
+            'selectedCategory' => $selectedCategory,
         ]);
     }
 
@@ -43,7 +58,10 @@ class EventController extends Controller
 
     public function schedule()
     {
-        $groupedEvents = Event::with('organization')->orderBy('event_date')->get()->groupBy(fn ($event) => $event->event_date->toDateString());
+        $groupedEvents = Event::with('organization')
+            ->orderBy('event_date')
+            ->get()
+            ->groupBy(fn ($event) => $event->event_date->toDateString());
 
         return view('events.schedule', [
             'groupedEvents' => $groupedEvents,
@@ -52,6 +70,25 @@ class EventController extends Controller
 
     public function poster(Event $event)
     {
-        return 'TODO Tugas Poster (Arya)';
+        $posterPath = ltrim(trim((string) $event->poster_path), '/');
+
+        if ($posterPath === '') {
+            abort(404, 'Poster tidak tersedia untuk event ini.');
+        }
+
+        $baseDir = realpath(public_path('posters'));
+        $filePath = realpath(public_path($posterPath));
+
+        if (! $baseDir || ! $filePath || ! str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($filePath)) {
+            abort(404, 'Berkas poster tidak ditemukan di server.');
+        }
+
+        $extension = pathinfo($filePath, PATHINFO_EXTENSION);
+        $downloadName = $extension
+            ? Str::slug($event->title) . '-poster.' . $extension
+            : Str::slug($event->title) . '-poster';
+
+        return response()->download($filePath, $downloadName);
     }
+
 }
