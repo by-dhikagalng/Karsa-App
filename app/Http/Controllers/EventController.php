@@ -36,7 +36,7 @@ class EventController extends Controller
 
         $search = trim((string) $request->query('q'));
 
-        $events = Event::with('organization')
+        $events = Event::with('organization', 'tags')
             ->when($selectedCategory, function ($query, $category) {
                 return $query->where('category', $category);
             })
