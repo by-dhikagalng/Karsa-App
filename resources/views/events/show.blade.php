@@ -1,23 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Event')
+@section('title', $event->title)
 
 @section('content')
-
-@php
-    // DATA PLACEHOLDER (hapus kalau sudah menggunakan data asli)
-    $event = (object) [
-        'id'                    => 1,
-        'title'                 => 'Seminar Nasional Teknologi Informasi',
-        'description'           => "Seminar ini membahas perkembangan teknologi informasi terkini dan peluangnya bagi mahasiswa.\n\nPeserta akan mendapatkan materi dari pembicara berpengalaman, sesi tanya jawab, dan sertifikat kehadiran.",
-        'organization'          => (object) ['name' => 'BEM FIK'],
-        'location'              => 'Aula Gedung Fakultas Ilmu Komputer, UPNVJ',
-        'event_date'            => now()->addDays(20),
-        'registration_deadline' => now()->addDays(12),
-        'registration_url'      => 'https://example.com/daftar',
-        'poster_path'           => null,
-    ];
-@endphp
 
 <main class="mx-auto max-w-6xl px-6 py-8">
     <h1 class="text-2xl font-semibold text-slate-800 sm:text-3xl">{{ $event->title }}</h1>
@@ -26,9 +11,9 @@
         <aside class="space-y-3 lg:sticky lg:top-24 lg:self-start">
             <div class="aspect-[3/4] overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-karsa-200 to-accent-200 shadow-sm">
                 @if ($event->poster_path)
-                    <img src="{{ asset('storage/' . $event->poster_path) }}"
-                         alt="Poster {{ $event->title }}"
-                         class="size-full object-cover">
+                    <img src="{{ asset($event->poster_path) }}"
+                        alt="Poster {{ $event->title }}"
+                        class="size-full object-cover">
                 @else
                     <div class="flex size-full items-center justify-center text-karsa-500/60">
                         <svg xmlns="http://www.w3.org/2000/svg" class="size-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -76,13 +61,13 @@
                 <div class="grid grid-cols-[9rem_1fr] gap-4 py-3">
                     <dt class="text-slate-500">Tanggal</dt>
                     <dd class="font-medium text-slate-800">
-                        {{ \Illuminate\Support\Carbon::parse($event->event_date)->translatedFormat('l, j F Y') }}
+                        {{ \Illuminate\Support\Carbon::parse($event->event_date)->locale('id')->translatedFormat('l, j F Y') }}
                     </dd>
                 </div>
                 <div class="grid grid-cols-[9rem_1fr] gap-4 py-3">
                     <dt class="text-slate-500">Deadline Pendaftaran</dt>
                     <dd class="font-medium text-slate-800">
-                        {{ \Illuminate\Support\Carbon::parse($event->registration_deadline)->translatedFormat('l, j F Y') }}
+                        {{ \Illuminate\Support\Carbon::parse($event->registration_deadline)->locale('id')->translatedFormat('l, j F Y') }}
                     </dd>
                 </div>
             </dl>
@@ -128,9 +113,9 @@
         </div>
 
         @if ($event->poster_path)
-            <img src="{{ asset('storage/' . $event->poster_path) }}"
-                 alt="Poster {{ $event->title }}"
-                 class="max-h-[75vh] w-full rounded-xl object-contain">
+            <img src="{{ asset($event->poster_path) }}"
+                alt="Poster {{ $event->title }}"
+                class="max-h-[75vh] w-full rounded-xl object-contain">
         @else
             <div class="flex aspect-[3/4] w-full items-center justify-center rounded-xl bg-linear-to-br from-karsa-200 to-accent-200 text-sm text-karsa-700/70">
                 Poster belum tersedia
