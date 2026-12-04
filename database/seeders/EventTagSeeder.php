@@ -17,62 +17,62 @@ class EventTagSeeder extends Seeder
         $eventTags = [
 
             // KSM Veterantech
-            'Tech For Society' => ['Teknologi', 'Seminar', 'Nasional'],
-            'Study Club Public' => ['Teknologi', 'Workshop', 'Developer', 'Bootcamp'],
-            'OpenLab' => ['Teknologi', 'Workshop', 'Developer'],
-            'Career Hub' => ['Karir', 'Teknologi', 'Seminar'],
+            'Tech For Society' => ['Teknologi', 'Nasional'],
+            'Study Club Public' => ['Teknologi', 'Developer', 'Bootcamp'],
+            'OpenLab' => ['Teknologi', 'Developer', 'Karir'],
+            'Career Hub' => ['Karir', 'Teknologi'],
             'Lombakan' => ['Coding', 'Lomba', 'Teknologi', 'Bootcamp'],
-            'Tech Competition' => ['Coding', 'Lomba', 'Teknologi', 'Nasional'],
+            'Tech Competition' => ['Coding', 'Teknologi', 'Nasional', 'Programming'],
 
             // KSM Multimedia
-            'Pelatihan Desain Grafis' => ['Desain', 'Workshop', 'Multimedia'],
-            'Multimedia In Action' => ['Multimedia', 'Lomba', 'Nasional'],
-            'Workshop Game Development' => ['Developer', 'Programming', 'Workshop'],
-            'UI/UX Design Workshop' => ['UI/UX', 'Desain', 'Workshop'],
-            'Digital Poster Competition' => ['Desain', 'Lomba', 'Multimedia'],
+            'Pelatihan Desain Grafis' => ['Desain', 'Multimedia', 'Teknologi'],
+            'Multimedia In Action' => ['Multimedia', 'Nasional', 'UI/UX','Programming', 'Coding'],
+            'Workshop Game Development' => ['Developer', 'Programming'],
+            'UI/UX Design Workshop' => ['UI/UX', 'Desain', 'Teknologi'],
+            'Digital Poster Competition' => ['Desain', 'Multimedia', 'Teknologi'],
 
             // KSM CyberSecurity
-            'Cyber Security Awareness' => ['Cybersecurity', 'Teknologi', 'Seminar'],
-            'Web Security Workshop' => ['Cybersecurity', 'Developer', 'Workshop'],
-            'Digital Privacy Seminar' => ['Cybersecurity', 'Seminar', 'Teknologi'],
-            'Cybersecurity Fundamentals' => ['Cybersecurity', 'Cyber', 'Teknologi', 'Workshop'],
+            'Cyber Security Awareness' => ['Cybersecurity', 'Teknologi', 'Bootcamp'],
+            'Web Security Workshop' => ['Cybersecurity', 'Developer', 'Programming', 'Teknologi'],
+            'Digital Privacy Seminar' => ['Cybersecurity', 'Teknologi'],
+            'Cybersecurity Fundamentals' => ['Cybersecurity', 'Cyber', 'Teknologi'],
 
             // KSM IOT
-            'Workshop Internet of Things' => ['IoT', 'Teknologi', 'Workshop'],
-            'IoT Smart Home Workshop' => ['IoT', 'Teknologi', 'Workshop'],
-            'Arduino Basic Class' => ['IoT', 'Programming', 'Workshop'],
+            'Workshop Internet of Things' => ['IoT', 'Teknologi', 'Digital'],
+            'IoT Smart Home Workshop' => ['IoT', 'Teknologi', 'Digital'],
+            'Arduino Basic Class' => ['IoT', 'Programming', 'Teknologi', 'Developer'],
             'IoT Project Exhibition' => ['IoT', 'Teknologi', 'Developer'],
 
             // BEM-Fik
-            'Seminar Nasional Mahasiswa' => ['Seminar', 'Nasional', 'Organisasi'],
-            'Company Visit to Astra Indonesia' => ['Karir', 'Bisnis', 'Seminar'],
+            'Seminar Nasional Mahasiswa' => ['Nasional', 'Organisasi'],
+            'Company Visit to Astra Indonesia' => ['Karir', 'Bisnis', 'Sertifikasi'],
             'CSS x FIK FAIR' => ['Sosial', 'Organisasi'],
-            'Seminar For Young Entrepreneurship' => ['Bisnis', 'Karir', 'Seminar'],
+            'Seminar For Young Entrepreneurship' => ['Bisnis', 'Karir'],
             'Satu Karsa' => ['Sosial', 'Organisasi'],
-            'POINTER 2026' => ['Workshop', 'Teknologi', 'Developer', 'Bootcamp'],
-            'Webinar Karikatur' => ['Seminar', 'Organisasi'],
-            'Talkshow Sekolah Kastrat' => ['Seminar', 'Organisasi'],
-            'Computer Get Ready' => ['Organisasi', 'Teknologi', 'Seminar'],
+            'POINTER 2026' => ['Teknologi', 'Developer', 'Bootcamp', 'Sertifikasi'],
+            'Webinar Karikatur' => ['Organisasi', 'Nasional'],
+            'Talkshow Sekolah Kastrat' => ['Organisasi', 'Politik'],
+            'Computer Get Ready' => ['Organisasi', 'Teknologi', 'Digital'],
             'Gelaran Apresiasi Karya Seni' => ['Multimedia', 'Desain', 'Sosial'],
 
             // HIMA S1 Sistem Informasi
             'Open Recruitment HIMA S1 SI' => ['Organisasi', 'Karir'],
-            'Workshop Business Process Modeling' => ['Workshop', 'Teknologi', 'Bisnis'],
-            'Data Analytics for Students' => ['Data Science', 'Teknologi', 'Seminar'],
-            'Information Systems Case Competition' => ['Lomba', 'Teknologi', 'Nasional'],
-            'Study Session: ERP Fundamentals' => ['Teknologi', 'Bisnis', 'Workshop'],
+            'Workshop Business Process Modeling' => ['Teknologi', 'Bisnis', 'Digital'],
+            'Data Analytics for Students' => ['Data Science', 'Teknologi'],
+            'Information Systems Case Competition' => ['Teknologi', 'Nasional'],
+            'Study Session: ERP Fundamentals' => ['Teknologi', 'Bisnis'],
 
             // HIMA Informatika
-            'Coding Competition' => ['Coding', 'Programming', 'Lomba', 'Nasional'],
+            'Coding Competition' => ['Coding', 'Programming', 'Nasional', 'Developer'],
             'Open Recruitment HIMA Informatika FIK UPNVJ' => ['Organisasi', 'Karir'],
-            'Grand Informatics Tournament' => ['Lomba', 'Coding', 'Organisasi'],
-            'Company Sharing Session' => ['Karir', 'Teknologi', 'Seminar'],
+            'Grand Informatics Tournament' => ['Coding', 'Organisasi'],
+            'Company Sharing Session' => ['Karir', 'Teknologi', 'Pengembangan Diri'],
 
             // HIMA D3 Sistem Informasi
-            'Sharing Session Teknologi' => ['Teknologi', 'Seminar'],
-            'Open Recruitment HIMA D3 Sistem Informasi FIK UPNVJ' => ['Organisasi', 'Karir'],
+            'Sharing Session Teknologi' => ['Teknologi', 'Digital'],
+            'Open Recruitment HIMA D3 Sistem Informasi FIK UPNVJ' => ['Organisasi', 'Karir', 'Pengembangan Diri'],
             'Market Day HIMA D3 SI' => ['Bisnis', 'Organisasi'],
-            'Webinar PILAR' => ['Seminar', 'Teknologi', 'Organisasi'],
+            'Webinar PILAR' => ['Teknologi', 'Organisasi', 'Digital'],
         ];
 
         foreach ($eventTags as $eventTitle => $tagNames) {
