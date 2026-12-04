@@ -36,13 +36,17 @@
             </button>
 
             {{-- Button Download --}}
-            <a href="{{ route('events.poster', $event->id) }}"
-               class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-karsa-600 hover:bg-karsa-50 hover:text-karsa-700">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>
-                </svg>
-                Unduh Poster
-            </a>
+            @if ($event->poster_path)
+                <a href="{{ route('events.poster', $event->id) }}"
+                class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-karsa-600 hover:bg-karsa-50 hover:text-karsa-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>
+                    </svg>
+                    Unduh Poster
+                </a>
+            @else
+                <p class="text-center text-xs text-slate-500">Poster belum tersedia.</p>
+            @endif
         </aside>
 
         {{--INFORMASI--}}
