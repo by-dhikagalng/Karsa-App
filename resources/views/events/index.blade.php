@@ -23,7 +23,7 @@
         'closed' => ['Ditutup',        'border-red-300 bg-red-100/80 text-red-700'],
     ];
 
-    $activeCategory = $selectedCategory;
+    $activeCategory = $selectedCategory ?? null;
     $search = trim((string) request('q'));
 @endphp
 
@@ -142,7 +142,10 @@
                         [$statusLabel, $statusClass] = $badges[$status];
                     @endphp
 
-                    <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                    <article
+                        data-deadline="{{ $event->registration_deadline->format('Y-m-d') }}"
+                        class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                    >
                         <a href="{{ route('events.show', $event->id) }}"
                            class="flex flex-1 flex-col">
 
@@ -150,8 +153,7 @@
                             <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-linear-to-br from-karsa-200 to-accent-200">
 
                                 @if ($event->poster_path)
-
-                                    <img src="{{ asset('storage/' . $event->poster_path) }}"
+                                    <img src="{{ asset($event->poster_path) }}"
                                          alt="Poster {{ $event->title }}"
                                          class="size-full object-cover transition duration-300 group-hover:scale-105">
 
@@ -195,11 +197,14 @@
 
                                 </div>
 
-                                <h2 class="mt-1 text-base font-semibold leading-snug text-slate-800">
+                                <h2 class="mt-2 text-base font-semibold leading-snug text-slate-800">
                                     {{ $event->title }}
                                 </h2>
 
-                                <div class="mt-auto space-y-2 pt-4 text-sm text-slate-500">
+                                <div class="space-y-2 text-sm text-slate-500">
+                                    <p>
+                                        <span data-sisa-hari></span>
+                                    </p>
 
                                     <p class="flex items-center gap-2">
 
@@ -221,7 +226,6 @@
                                     </p>
 
                                     <p class="flex items-center gap-2">
-
                                         <svg xmlns="http://www.w3.org/2000/svg"
                                              class="size-4 shrink-0"
                                              fill="none"
@@ -241,20 +245,32 @@
                                     </p>
 
                                 </div>
+                                {{-- Tag event --}}
+                                @if ($event->tags->isNotEmpty())
+                                    <div class="mt-3 flex flex-wrap gap-1.5">
+                                        @foreach ($event->tags->take(3) as $tag)
+                                            <span class="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                                                #{{ $tag->name }}
+                                            </span>
+                                        @endforeach
+
+                                        @if ($event->tags->count() > 3)
+                                            <span class="px-1 py-0.5 text-xs text-slate-500">
+                                                +{{ $event->tags->count() - 3 }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
 
                             </div>
-
                         </a>
-
                     </article>
-
                 @endforeach
-
             </div>
 
             {{-- PAGINATION --}}
             <div class="mt-10">
-                {{ $events->withQueryString()->links() }}
+               {{ $events->withQueryString()->links('partials.pagination') }}
             </div>
 
         @endif
