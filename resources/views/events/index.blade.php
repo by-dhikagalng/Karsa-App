@@ -23,7 +23,7 @@
         'closed' => ['Ditutup',        'border-red-300 bg-red-100/80 text-red-700'],
     ];
 
-    $activeCategory = request('category');
+    $activeCategory = $selectedCategory;
     $search = trim((string) request('q'));
 @endphp
 
@@ -90,7 +90,7 @@
                 <nav class="flex gap-2 overflow-x-auto pb-1"
                      aria-label="Filter kategori">
 
-                    <a href="{{ route('events.index', array_filter(['q' => $search])) }}"
+                    <a href="{{ route('events.index', array_merge(['category' => ''], array_filter(['q' => $search]))) }}"
                        class="{{ $tab }} {{ ! $activeCategory
                             ? 'border-karsa-700 bg-karsa-700 font-semibold text-white'
                             : 'border-slate-200 bg-white text-slate-600 hover:border-karsa-700 hover:bg-karsa-50 hover:text-karsa-700' }}">
@@ -124,7 +124,7 @@
                     Coba pilih kategori lain atau cek lagi nanti.
                 </p>
 
-                <a href="{{ route('events.index') }}"
+                <a href="{{ route('events.index', ['category' => '']) }}"
                    class="mt-6 inline-block rounded-xl bg-karsa-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-karsa-500/40 transition hover:bg-karsa-800">
                     Lihat semua event
                 </a>
