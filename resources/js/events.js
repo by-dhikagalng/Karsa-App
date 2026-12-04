@@ -299,10 +299,31 @@ function pasangTogglePassword() {
     });
 }
 
+function pasangPosterDialog() {
+    var dialog = document.getElementById("poster-dialog");
+    var tombolBuka = document.getElementById("open-poster");
+    var tombolTutup = document.getElementById("close-poster");
+
+    if (!dialog || !tombolBuka) {
+        return;
+    }
+
+    tombolBuka.addEventListener("click", function () {
+        dialog.showModal();
+    });
+
+    if (tombolTutup) {
+        tombolTutup.addEventListener("click", function () {
+            dialog.close();
+        });
+    }
+}
+
 function inisialisasi() {
     pasangKonfirmasiHapus();
     hitungSisaSemuaKartu();
     pasangTogglePassword();
+    pasangPosterDialog();
 
     var formEvent = document.getElementById("form-event");
 
