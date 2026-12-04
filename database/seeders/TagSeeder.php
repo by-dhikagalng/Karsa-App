@@ -38,6 +38,9 @@ class TagSeeder extends Seeder
             'Sertifikasi',
             'Bisnis',
             'Data Science',
+            'Digital',
+            'Politik',
+            'Pengembangan Diri',
         ];
 
         foreach ($tags as $name) {
