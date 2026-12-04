@@ -146,7 +146,6 @@
                         data-deadline="{{ $event->registration_deadline->format('Y-m-d') }}"
                         class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                     >
-
                         <a href="{{ route('events.show', $event->id) }}"
                            class="flex flex-1 flex-col">
 
@@ -154,8 +153,7 @@
                             <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-linear-to-br from-karsa-200 to-accent-200">
 
                                 @if ($event->poster_path)
-
-                                    <img src="{{ asset('storage/' . $event->poster_path) }}"
+                                    <img src="{{ asset($event->poster_path) }}"
                                          alt="Poster {{ $event->title }}"
                                          class="size-full object-cover transition duration-300 group-hover:scale-105">
 
