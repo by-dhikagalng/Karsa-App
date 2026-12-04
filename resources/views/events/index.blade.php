@@ -23,7 +23,7 @@
         'closed' => ['Ditutup',        'border-red-300 bg-red-100/80 text-red-700'],
     ];
 
-    $activeCategory = request('category');
+    $activeCategory = $selectedCategory ?? null;
     $search = trim((string) request('q'));
 @endphp
 
