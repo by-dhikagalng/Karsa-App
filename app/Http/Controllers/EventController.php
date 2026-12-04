@@ -17,12 +17,14 @@ class EventController extends Controller
         if ($request->has('category')) {
             $categoryInput = $request->query('category');
 
-            if ($categoryInput === '' || $categoryInput === null) { // User memilih "Semua Kategori": hapus cookie       
+            // User memilih "Semua Kategori": hapus cookie    
+            if ($categoryInput === '' || $categoryInput === null) {    
                 Cookie::queue(Cookie::forget('last_category'));
             } elseif (in_array($categoryInput, $validCategories, true)) {
                 
                 $selectedCategory = $categoryInput;
-                Cookie::queue('last_category', $selectedCategory, 60 * 24 * 7);// Simpan kategori valid ke cookie selama 7 hari
+                // Simpan kategori valid ke cookie selama 7 hari
+                Cookie::queue('last_category', $selectedCategory, 60 * 24 * 7);
             }
         } else {
             // Jika tidak ada query ?category=, baca dari cookie
@@ -32,9 +34,21 @@ class EventController extends Controller
             }
         }
 
+        $search = trim((string) $request->query('q'));
+
         $events = Event::with('organization')
             ->when($selectedCategory, function ($query, $category) {
                 return $query->where('category', $category);
+            })
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhere('location', 'like', "%{$search}%")
+                        ->orWhereHas('organization', function ($org) use ($search) {
+                            $org->where('name', 'like', "%{$search}%");
+                        });
+                });
             })
             ->orderBy('event_date')
             ->paginate(6)
