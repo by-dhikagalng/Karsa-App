@@ -240,7 +240,7 @@
 
                                         </svg>
 
-                                        {{ \Illuminate\Support\Carbon::parse($event->event_date)->translatedFormat('j F Y') }}
+                                        {{ \Illuminate\Support\Carbon::parse($event->event_date)->locale('id')->translatedFormat('j F Y') }}
 
                                     </p>
 
