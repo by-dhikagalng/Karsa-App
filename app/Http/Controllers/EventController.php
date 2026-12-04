@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Organization;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 
@@ -70,15 +73,67 @@ class EventController extends Controller
         ]);
     }
 
-    public function schedule()
+    public function schedule(Request $request)
     {
-        $groupedEvents = Event::with('organization')
+        $validCategories = array_keys(Event::CATEGORIES);
+        
+        $monthInput = trim((string) $request->query('bulan'));
+        $selectedMonth = preg_match('/^\d{4}-\d{2}$/', $monthInput) === 1 ? $monthInput : null;
+
+        $categoryInput = $request->query('category');
+        $selectedCategory = in_array($categoryInput, $validCategories, true) ? $categoryInput : null;
+
+        $selectedOrganization = trim((string) $request->query('organization'));
+
+        // Daftar pilihan bulan & penyelenggara untuk dropdown filter dari database
+        $monthOptions = Event::select('event_date')
             ->orderBy('event_date')
             ->get()
-            ->groupBy(fn ($event) => $event->event_date->toDateString());
+            ->map(fn ($event) => $event->event_date->format('Y-m'))
+            ->unique()
+            ->values();
+
+        $organizationOptions = Organization::whereHas('events')
+            ->orderBy('name')
+            ->pluck('name');
+        
+        // Ambil data event dari database sesuai filter + eager loading organization
+        $events = Event::with('organization')
+            ->when($selectedMonth, function ($query, $monthValue) {
+                [$year, $monthNum] = explode('-', $monthValue);
+                $query->whereYear('event_date', (int) $year)
+                    ->whereMonth('event_date', (int) $monthNum);
+            })
+            ->when($selectedCategory, fn ($query, $cat) => $query->where('category', $cat))
+            ->when($selectedOrganization !== '', function ($query) use ($selectedOrganization) {
+                $query->whereHas('organization', fn ($org) => $org->where('name', $selectedOrganization));
+            })
+            ->orderBy('event_date')
+            ->get();
+
+        // Kelompokkan per tanggal pelaksanaan lalu paginate 10 tanggal per halaman 
+        $groupedEvents = $events->groupBy(fn ($event) => $event->event_date->toDateString());
+
+        $perPage = 10;
+        $page = Paginator::resolveCurrentPage('page');
+
+        $pagedGroups = (new LengthAwarePaginator(
+            $groupedEvents->forPage($page, $perPage),
+            $groupedEvents->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url()]
+        ))->withQueryString();
 
         return view('events.schedule', [
-            'groupedEvents' => $groupedEvents,
+            'pagedGroups' => $pagedGroups,
+            'categories' => Event::CATEGORIES,
+            'monthOptions' => $monthOptions,
+            'organizationOptions' => $organizationOptions,
+            'month' => $selectedMonth,
+            'category' => $selectedCategory,
+            'organization' => $selectedOrganization,
+            'hasFilter' => (bool) ($selectedMonth || $selectedCategory || $selectedOrganization !== ''),
         ]);
     }
 

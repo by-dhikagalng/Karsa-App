@@ -5,71 +5,8 @@
 @section('content')
 
 @php
-    $categories = [
-        'seminar'  => 'Seminar, Pelatihan, dan Workshop',
-        'lomba'    => 'Lomba',
-        'beasiswa' => 'Beasiswa dan Lainnya',
-    ];
-
+    $categories = $categories ?? \App\Models\Event::CATEGORIES;
     $tgl = fn ($value, $format) => \Illuminate\Support\Carbon::parse($value)->locale('id')->translatedFormat($format);
-@endphp
-
-{{-- DATA PLACEHOLDER (apus kl udh ada data asli) --}}
-@php
-    $d = fn ($n) => now()->startOfDay()->addDays($n);
-
-    $events = collect([
-        ['id' => 1, 'title' => 'Seminar Nasional Teknologi Informasi', 'organization' => (object) ['name' => 'BEM FIK'],            'category' => 'seminar',  'event_date' => $d(3),  'registration_deadline' => $d(1)],
-        ['id' => 2, 'title' => 'Lomba UI/UX Mahasiswa',                'organization' => (object) ['name' => 'HIMA SI'],            'category' => 'lomba',    'event_date' => $d(3),  'registration_deadline' => $d(1)],
-        ['id' => 3, 'title' => 'Workshop Dasar Laravel',               'organization' => (object) ['name' => 'UKM Programming'],     'category' => 'seminar',  'event_date' => $d(7),  'registration_deadline' => $d(4)],
-        ['id' => 4, 'title' => 'Kompetisi Esai Kebangsaan',            'organization' => (object) ['name' => 'BEM UPNVJ'],           'category' => 'lomba',    'event_date' => $d(10), 'registration_deadline' => $d(6)],
-        ['id' => 5, 'title' => 'Pelatihan Public Speaking',            'organization' => (object) ['name' => 'KSM Debat'],           'category' => 'seminar',  'event_date' => $d(10), 'registration_deadline' => $d(7)],
-        ['id' => 6, 'title' => 'Beasiswa Prestasi Semester Genap',     'organization' => (object) ['name' => 'Biro Kemahasiswaan'],  'category' => 'beasiswa', 'event_date' => $d(10), 'registration_deadline' => $d(8)],
-        ['id' => 7, 'title' => 'Lomba Debat Antar Fakultas',           'organization' => (object) ['name' => 'KSM Debat'],           'category' => 'lomba',    'event_date' => $d(14), 'registration_deadline' => $d(10)],
-        ['id' => 8, 'title' => 'Webinar Karier Digital',               'organization' => (object) ['name' => 'BEM FIK'],            'category' => 'seminar',  'event_date' => $d(21), 'registration_deadline' => $d(18)],
-    ])->map(fn ($e) => (object) $e);
-
-    // Filter placeholder (nanti dikerjakan controller; pastikan juga daftar pilihannya dikirim dari sana)
-    $month        = request('bulan');
-    $category     = request('category');
-    $organization = request('organization');
-
-    $allEvents = $events;
-
-    $monthOptions = $allEvents
-        ->map(fn ($e) => \Illuminate\Support\Carbon::parse($e->event_date)->format('Y-m'))
-        ->unique()->sort()->values();
-
-    $organizationOptions = $allEvents
-        ->map(fn ($e) => $e->organization->name)
-        ->unique()->sort()->values();
-
-    $events = $events
-        ->when($month, fn ($c) => $c->filter(fn ($e) => \Illuminate\Support\Carbon::parse($e->event_date)->format('Y-m') === $month))
-        ->when($category, fn ($c) => $c->where('category', $category))
-        ->when($organization, fn ($c) => $c->filter(fn ($e) => $e->organization->name === $organization))
-        ->values();
-@endphp
-
-@php
-    // pengelompokkan sementara
-    $grouped = $events
-        ->sortBy('event_date')
-        ->groupBy(fn ($e) => \Illuminate\Support\Carbon::parse($e->event_date)->toDateString());
-
-    // PAGINATION PLACEHOLDER: dipotong per kelompok tanggal (placeholder 2 tanggal/halaman; di controller pakai 10)
-    $perPage = 10;
-    $page = \Illuminate\Pagination\Paginator::resolveCurrentPage();
-
-    $pagedGroups = (new \Illuminate\Pagination\LengthAwarePaginator(
-        $grouped->forPage($page, $perPage),
-        $grouped->count(),
-        $perPage,
-        $page,
-        ['path' => request()->url()]
-    ))->withQueryString();
-
-    $hasFilter = $month || $category || $organization;
     $row = 0;
 @endphp
 
@@ -134,7 +71,7 @@
         </form>
     </div>
 
-    @if ($events->isEmpty())
+    @if ($pagedGroups->isEmpty())
         <div class="mt-8 rounded-3xl border-2 border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <p class="text-lg font-semibold text-slate-800">
                 {{ $hasFilter ? 'Tidak ada event yang sesuai filter' : 'Belum ada jadwal event' }}
