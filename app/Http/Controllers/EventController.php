@@ -7,7 +7,9 @@ use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class EventController extends Controller
@@ -78,7 +80,7 @@ class EventController extends Controller
         $validCategories = array_keys(Event::CATEGORIES);
         
         $monthInput = trim((string) $request->query('bulan'));
-        $selectedMonth = preg_match('/^\d{4}-\d{2}$/', $monthInput) === 1 ? $monthInput : null;
+        $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $monthInput) === 1 ? $monthInput : null;
 
         $categoryInput = $request->query('category');
         $selectedCategory = in_array($categoryInput, $validCategories, true) ? $categoryInput : null;
@@ -86,44 +88,76 @@ class EventController extends Controller
         $selectedOrganization = trim((string) $request->query('organization'));
 
         // Daftar pilihan bulan & penyelenggara untuk dropdown filter dari database
-        $monthOptions = Event::select('event_date')
-            ->orderBy('event_date')
-            ->get()
-            ->map(fn ($event) => $event->event_date->format('Y-m'))
-            ->unique()
-            ->values();
+        $monthExpression = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', event_date)"
+            : "DATE_FORMAT(event_date, '%Y-%m')";
+        
+        $monthOptions = Event::query()
+            ->whereNotNull('event_date')
+            ->selectRaw("DISTINCT {$monthExpression} as month")
+            ->orderBy('month')
+            ->pluck('month');
 
         $organizationOptions = Organization::whereHas('events')
             ->orderBy('name')
             ->pluck('name');
-        
-        // Ambil data event dari database sesuai filter + eager loading organization
-        $events = Event::with('organization')
+
+        // Base query filter (whereBetween) index friendly
+        $filteredQuery = Event::query()
+            ->whereNotNull('event_date')
             ->when($selectedMonth, function ($query, $monthValue) {
-                [$year, $monthNum] = explode('-', $monthValue);
-                $query->whereYear('event_date', (int) $year)
-                    ->whereMonth('event_date', (int) $monthNum);
+                $start = Carbon::createFromFormat('!Y-m', $monthValue)->startOfMonth();
+                $end = $start->copy()->endOfMonth();
+                
+                $query->whereBetween('event_date', [$start, $end]);
             })
             ->when($selectedCategory, fn ($query, $cat) => $query->where('category', $cat))
             ->when($selectedOrganization !== '', function ($query) use ($selectedOrganization) {
                 $query->whereHas('organization', fn ($org) => $org->where('name', $selectedOrganization));
-            })
-            ->orderBy('event_date')
-            ->get();
+            });
 
-        // Kelompokkan per tanggal pelaksanaan lalu paginate 10 tanggal per halaman 
-        $groupedEvents = $events->groupBy(fn ($event) => $event->event_date->toDateString());
+        // Hitung total tanggal unik & batasi halaman agar tidak keluar range (?page=99)
+        $totalDates = (int) (clone $filteredQuery)
+            ->selectRaw('COUNT(DISTINCT (event_date)) as total')
+            ->value('total');
 
         $perPage = 10;
-        $page = Paginator::resolveCurrentPage('page');
+        $lastPage = max(1, (int) ceil($totalDates / $perPage));
+        $page = min(max(1, Paginator::resolveCurrentPage()), $lastPage);
 
-        $pagedGroups = (new LengthAwarePaginator(
-            $groupedEvents->forPage($page, $perPage),
-            $groupedEvents->count(),
+        // Ambil hanya tanggal untuk halaman aktif, lalu load event di rentang tanggal tersebut
+        if ($totalDates === 0) {
+            $groupedEvents = collect();
+        } else {
+            $pageDates = (clone $filteredQuery)
+                ->selectRaw('DISTINCT DATE (event_date) as event_day')
+                ->orderBy('event_day')
+                ->forPage($page, $perPage)
+                ->pluck('event_day');
+
+            $groupedEvents = collect();
+
+            if ($pageDates->isNotEmpty()) {
+                $rangeStart = Carbon::createFromFormat('!Y-m-d', $pageDates->first())->startOfDay();
+                $rangeEnd = Carbon::createFromFormat('!Y-m-d', $pageDates->last())->endOfDay();
+
+                $events = (clone $filteredQuery)
+                    ->with('organization')
+                    ->whereBetween('event_date', [$rangeStart, $rangeEnd])
+                    ->orderBy('event_date')
+                    ->orderBy('id')
+                    ->get();
+
+                $groupedEvents = $events->groupBy(fn ($event) => $event->event_date->toDateString());
+            }
+        }
+
+        $pagedGroups = (new LengthAwarePaginator (
+            $groupedEvents,
+            $totalDates,
             $perPage,
             $page,
-            ['path' => $request->url()]
-        ))->withQueryString();
+            ['path' => $request->url()]))->withQueryString();
 
         return view('events.schedule', [
             'pagedGroups' => $pagedGroups,
@@ -134,7 +168,7 @@ class EventController extends Controller
             'category' => $selectedCategory,
             'organization' => $selectedOrganization,
             'hasFilter' => (bool) ($selectedMonth || $selectedCategory || $selectedOrganization !== ''),
-        ]);
+            ]);
     }
 
     public function poster(Event $event)
