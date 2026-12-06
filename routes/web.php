@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminEventController;
+use App\Http\Controllers\AdminSummaryController;
 
 // Public Event Routes
 Route::get('/', [EventController::class, 'index'])->name('events.index');
@@ -24,4 +25,5 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin_ormawa,super_admin'])
     ->group(function() {
         Route::resource('events', AdminEventController::class)->except(['show']);
+        Route::get('summary', [AdminSummaryController::class, 'index'])->name('summary');
 });
