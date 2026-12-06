@@ -123,7 +123,7 @@
 
             <div>
                 <label for="registration_url" class="{{ $labelClass }}">
-                    Tautan Pendaftaran <span class="text-xs font-normal text-slate-400">(Opsional)</span>
+                    Tautan Pendaftaran <span class="text-xs font-normal text-slate-400"></span>
                 </label>
                 <input type="url"
                        id="registration_url"
@@ -194,7 +194,7 @@
         {{-- TAGS --}}
         <div>
             <label for="tags" class="{{ $labelClass }}">
-                Tag <span class="text-xs font-normal text-slate-400">(Opsional)</span>
+                Tag <span class="text-xs font-normal text-slate-400"></span>
             </label>
             <select id="tags"
                     name="tags[]"
