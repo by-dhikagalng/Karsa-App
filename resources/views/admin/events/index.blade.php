@@ -31,16 +31,14 @@
                     <p class="mt-1 text-slate-500">Tambah, ubah, atau hapus event organisasimu.</p>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    @if (Route::has('admin.summary'))
-                        <a href="{{ route('admin.summary') }}"
-                            class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
-                            Ringkasan Data
-                        </a>
-                    @endif
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('admin.summary') }}"
+                        class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                        Ringkasan Data
+                    </a>
 
                     <a href="{{ route('admin.events.create') }}"
-                        class="rounded-xl bg-karsa-700 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-karsa-700/30 transition hover:bg-karsa-800">
+                        class="rounded-xl bg-karsa-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-karsa-700/40 transition hover:bg-karsa-800">
                         + Tambah Event
                     </a>
                 </div>
