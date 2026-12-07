@@ -22,11 +22,11 @@ class EventController extends Controller
         if ($request->has('category')) {
             $categoryInput = $request->query('category');
 
-            // User memilih "Semua Kategori": hapus cookie    
-            if ($categoryInput === '' || $categoryInput === null) {    
+            // User memilih "Semua Kategori": hapus cookie
+            if ($categoryInput === '' || $categoryInput === null) {
                 Cookie::queue(Cookie::forget('last_category'));
             } elseif (in_array($categoryInput, $validCategories, true)) {
-                
+
                 $selectedCategory = $categoryInput;
                 // Simpan kategori valid ke cookie selama 7 hari
                 Cookie::queue('last_category', $selectedCategory, 60 * 24 * 7);
@@ -78,7 +78,7 @@ class EventController extends Controller
     public function schedule(Request $request)
     {
         $validCategories = array_keys(Event::CATEGORIES);
-        
+
         $monthInput = trim((string) $request->query('bulan'));
         $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $monthInput) === 1 ? $monthInput : null;
 
@@ -87,11 +87,11 @@ class EventController extends Controller
 
         $selectedOrganization = trim((string) $request->query('organization'));
 
-        // Daftar pilihan bulan & penyelenggara untuk dropdown filter dari database
+        // Daftar pilihan bulan & penyelenggara untuk dropdown filter (langsung di level DB)
         $monthExpression = DB::getDriverName() === 'sqlite'
             ? "strftime('%Y-%m', event_date)"
             : "DATE_FORMAT(event_date, '%Y-%m')";
-        
+
         $monthOptions = Event::query()
             ->whereNotNull('event_date')
             ->selectRaw("DISTINCT {$monthExpression} as month")
@@ -102,13 +102,13 @@ class EventController extends Controller
             ->orderBy('name')
             ->pluck('name');
 
-        // Base query filter (whereBetween) index friendly
+        // Base query filter (pakai whereBetween agar index-friendly)
         $filteredQuery = Event::query()
             ->whereNotNull('event_date')
             ->when($selectedMonth, function ($query, $monthValue) {
                 $start = Carbon::createFromFormat('!Y-m', $monthValue)->startOfMonth();
                 $end = $start->copy()->endOfMonth();
-                
+
                 $query->whereBetween('event_date', [$start, $end]);
             })
             ->when($selectedCategory, fn ($query, $cat) => $query->where('category', $cat))
@@ -118,7 +118,7 @@ class EventController extends Controller
 
         // Hitung total tanggal unik & batasi halaman agar tidak keluar range (?page=99)
         $totalDates = (int) (clone $filteredQuery)
-            ->selectRaw('COUNT(DISTINCT (event_date)) as total')
+            ->selectRaw('COUNT(DISTINCT event_date) as total')
             ->value('total');
 
         $perPage = 10;
@@ -130,7 +130,7 @@ class EventController extends Controller
             $groupedEvents = collect();
         } else {
             $pageDates = (clone $filteredQuery)
-                ->selectRaw('DISTINCT DATE (event_date) as event_day')
+                ->selectRaw('DISTINCT event_date as event_day')
                 ->orderBy('event_day')
                 ->forPage($page, $perPage)
                 ->pluck('event_day');
@@ -138,8 +138,8 @@ class EventController extends Controller
             $groupedEvents = collect();
 
             if ($pageDates->isNotEmpty()) {
-                $rangeStart = Carbon::createFromFormat('!Y-m-d', $pageDates->first())->startOfDay();
-                $rangeEnd = Carbon::createFromFormat('!Y-m-d', $pageDates->last())->endOfDay();
+                $rangeStart = Carbon::parse($pageDates->first())->startOfDay();
+                $rangeEnd = Carbon::parse($pageDates->last())->endOfDay();
 
                 $events = (clone $filteredQuery)
                     ->with('organization')
@@ -152,12 +152,13 @@ class EventController extends Controller
             }
         }
 
-        $pagedGroups = (new LengthAwarePaginator (
+        $pagedGroups = (new LengthAwarePaginator(
             $groupedEvents,
             $totalDates,
             $perPage,
             $page,
-            ['path' => $request->url()]))->withQueryString();
+            ['path' => $request->url()]
+        ))->withQueryString();
 
         return view('events.schedule', [
             'pagedGroups' => $pagedGroups,
@@ -168,7 +169,7 @@ class EventController extends Controller
             'category' => $selectedCategory,
             'organization' => $selectedOrganization,
             'hasFilter' => (bool) ($selectedMonth || $selectedCategory || $selectedOrganization !== ''),
-            ]);
+        ]);
     }
 
     public function poster(Event $event)
@@ -182,16 +183,15 @@ class EventController extends Controller
         $baseDir = realpath(public_path('posters'));
         $filePath = realpath(public_path($posterPath));
 
-        if (! $baseDir || ! $filePath || ! str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($filePath)) {
+        if (! $baseDir || ! $filePath || ! str_starts_with($filePath, $baseDir.DIRECTORY_SEPARATOR) || ! is_file($filePath)) {
             abort(404, 'Berkas poster tidak ditemukan di server.');
         }
 
         $extension = pathinfo($filePath, PATHINFO_EXTENSION);
         $downloadName = $extension
-            ? Str::slug($event->title) . '-poster.' . $extension
-            : Str::slug($event->title) . '-poster';
+            ? Str::slug($event->title).'-poster.'.$extension
+            : Str::slug($event->title).'-poster';
 
         return response()->download($filePath, $downloadName);
     }
-
 }
