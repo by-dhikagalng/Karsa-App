@@ -280,4 +280,30 @@ class AdminEventController extends Controller
             ->route('admin.events.index')
             ->with('success', 'Event "' . $judul . '" berhasil dihapus.');
     }
+
+    // Mengunduh poster event khusus admin pemilik organisasi atau super admin
+    public function downloadPoster(Event $event)
+    {
+        $this->pastikanPemilik($event);
+
+        $posterPath = ltrim(trim((string) $event->poster_path), '/');
+
+        if ($posterPath === '') {
+            abort(404, 'Poster tidak tersedia untuk event ini.');
+        }
+
+        $baseDir = realpath(public_path('posters'));
+        $filePath = realpath(public_path($posterPath));
+
+        if (! $baseDir || ! $filePath || ! str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($filePath)) {
+            abort(404, 'Berkas poster tidak ditemukan di server.');
+        }
+
+        $extension = pathinfo($filePath, PATHINFO_EXTENSION);
+        $downloadName = $extension
+            ? Str::slug($event->title) . '-poster.' . $extension
+            : Str::slug($event->title) . '-poster';
+
+        return response()->download($filePath, $downloadName);
+    }
 }
