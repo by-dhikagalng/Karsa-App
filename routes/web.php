@@ -25,5 +25,6 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin_ormawa,super_admin'])
     ->group(function() {
         Route::resource('events', AdminEventController::class)->except(['show']);
+        Route::get('events/{event}/poster', [AdminEventController::class, 'downloadPoster'])->name('events.poster');
         Route::get('summary', [AdminSummaryController::class, 'index'])->name('summary');
 });
