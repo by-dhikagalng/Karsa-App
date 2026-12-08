@@ -110,7 +110,7 @@ function setPesanError(form, namaField, pesan) {
 
     if (!span) {
         span = document.createElement("span");
-        span.className = "form-error";
+        span.className = "form-error mt-1.5 block text-xs font-medium text-red-600";
         span.setAttribute("data-for", namaField);
         kolom.parentNode.appendChild(span);
     }
